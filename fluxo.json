@@ -1,0 +1,594 @@
+{
+  "name": "Projeto 1 - Qualificação de leads",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Fale com a gente",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "nome",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "empresa"
+            },
+            {
+              "fieldLabel": "mensagem",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "bbed2df9-0ca6-4573-bc8d-665f2793124d",
+      "name": "Formulário de contato",
+      "webhookId": "a7da2992-bcc4-4abc-9e33-244d15a5b21c"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1iBP1GxOnfXpO3wR-UrqpFT_99lrfDTeqYB4bBp9FdJY",
+          "mode": "list",
+          "cachedResultName": "Leads - Projeto 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iBP1GxOnfXpO3wR-UrqpFT_99lrfDTeqYB4bBp9FdJY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iBP1GxOnfXpO3wR-UrqpFT_99lrfDTeqYB4bBp9FdJY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $now.setZone('America/Sao_Paulo').format('dd/MM/yyyy HH:mm') }}",
+            "nome": "={{ $json.nome }}",
+            "email": "={{ $json.email }}",
+            "empresa": "={{ $json.empresa }}",
+            "mensagem": "={{ $json.mensagem }}",
+            "status": "Aguardando mais informações"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "classificacao",
+              "displayName": "classificacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        -112
+      ],
+      "id": "bf872d11-0d79-45f4-95b9-ff4621337e31",
+      "name": "Registrar lead aguardando informações",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YEsYwMKNc8ZgodK7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        304
+      ],
+      "id": "40e3268d-b0a6-4adb-b4e7-ac8d46c0026e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "dsWz3FdDn60q2GtA",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classifique o lead abaixo em uma destas categorias:\nQuente: tem urgência, prazo curto ou orçamento definido\nMorno: tem interesse, mas sem pressa ou ainda com dúvidas\nFrio: só pesquisando, sem interesse claro ou pedindo algo que a empresa não oferece (a empresa só faz automações)\nResponda apenas com uma palavra: Quente, Morno ou Frio.\nMensagem do lead: {{ $json.mensagem }}\n",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        96
+      ],
+      "id": "8d645544-277c-482d-a9aa-e2f8fb3683bd",
+      "name": "Classificar lead com IA"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1iBP1GxOnfXpO3wR-UrqpFT_99lrfDTeqYB4bBp9FdJY",
+          "mode": "list",
+          "cachedResultName": "Leads - Projeto 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iBP1GxOnfXpO3wR-UrqpFT_99lrfDTeqYB4bBp9FdJY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iBP1GxOnfXpO3wR-UrqpFT_99lrfDTeqYB4bBp9FdJY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $now.setZone('America/Sao_Paulo').format('dd/MM/yyyy HH:mm') }}",
+            "nome": "={{ $('Formulário de contato').item.json.nome }}",
+            "email": "={{ $('Formulário de contato').item.json.email }}",
+            "empresa": "={{ $('Formulário de contato').item.json.empresa }}",
+            "mensagem": "={{ $('Formulário de contato').item.json.mensagem }}",
+            "classificacao": "={{ $json.text.trim().toLowerCase() }}",
+            "status": "Classificado"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "classificacao",
+              "displayName": "classificacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        96
+      ],
+      "id": "0114e857-7a25-4dfc-96a7-f26d8bfc80c2",
+      "name": "Registrar lead classificado",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YEsYwMKNc8ZgodK7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "36b67e0b-a91e-4971-a316-dfbd5f0c3f43",
+              "leftValue": "={{ $json.mensagem.length }}",
+              "rightValue": 20,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        112,
+        0
+      ],
+      "id": "59faad5a-d087-4cca-924a-1779ed1538d2",
+      "name": "Mensagem muito curta?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e3d1cdeb-a3c3-405e-aa95-de391ffa9df1",
+              "leftValue": "={{ $('Classificar lead com IA').item.json.text.trim().toLowerCase() }}",
+              "rightValue": "quente",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        96
+      ],
+      "id": "63b53202-195d-46f8-ad49-9f737ae2b080",
+      "name": "Lead quente?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Formulário de contato').item.json.email }}",
+        "subject": "Recebemos sua mensagem!",
+        "emailType": "text",
+        "message": "=Olá, {{ $('Formulário de contato').item.json.nome }}!  Obrigado pelo contato. Para te ajudar melhor, pode contar um pouco mais sobre o que você precisa automatizar?  Abraço, Equipe",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        -112
+      ],
+      "id": "4d0e666b-4233-41a4-81ab-d3b44726c9de",
+      "name": "Pedir mais informações ao lead",
+      "webhookId": "9e43766c-f9b6-48ee-882f-6536b45d51d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "owlRrtJCIJkKgZA4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "vendedor@example.com",
+        "subject": "=Novo lead quente: {{ $('Formulário de contato').item.json.nome }}",
+        "emailType": "text",
+        "message": "=Um lead quente acabou de chegar pelo site.\n\nNome: {{ $('Formulário de contato').item.json.nome }}\nE-mail: {{ $('Formulário de contato').item.json.email }}\nEmpresa: {{ $('Formulário de contato').item.json.empresa }}\nMensagem: {{ $('Formulário de contato').item.json.mensagem }}\n\nResponda o quanto antes!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        -80
+      ],
+      "id": "cfc96640-546a-4a9c-8ae5-0618094e5d4d",
+      "name": "Avisar vendedor por e-mail",
+      "webhookId": "14887f25-2a94-4af0-9454-5adfb9f8ab09",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "owlRrtJCIJkKgZA4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Qualificação automática de leads\n**Problema:** o vendedor demora para responder os leads interessados e perde tempo com contatos vagos.\n\n**Solução:** cada contato do formulário é triado, classificado por IA e registrado. Leads quentes geram aviso imediato ao vendedor, e mensagens vagas recebem uma resposta automática pedindo mais detalhes.\n\n**Ferramentas:** n8n, Google Gemini, Google Sheets e Gmail",
+        "height": 208,
+        "width": 416,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -192,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "11229f43-6b5e-439b-8e5f-03b0c0167640",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Entrada e triagem\nO formulário exige nome, e-mail e mensagem, evitando leads incompletos.\nMensagens muito curtas (ex.: \"Quanto custa?\") não vão para a IA: são vagas demais para classificar.",
+        "height": 224,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        160
+      ],
+      "typeVersion": 1,
+      "id": "5d82ea09-1460-4103-a88b-57fab295894d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Mensagens vagas\nO lead é registrado como \"Aguardando mais informações\" e recebe um e-mail automático pedindo detalhes.\nNinguém da equipe precisa gastar tempo com isso.",
+        "height": 208,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "8b691a79-a42f-43cc-8a5f-941d03f1fb94",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Classificação com IA\nO Gemini classifica o lead como Quente, Morno ou Frio, com base em urgência, prazo e orçamento.\nA resposta é padronizada (sem espaços e em minúsculas) antes da comparação, para evitar erros.",
+        "height": 224,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        544,
+        288
+      ],
+      "typeVersion": 1,
+      "id": "0a848789-0d98-40a0-b0c6-18320248a444",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Aviso ao vendedor\nSó leads quentes geram e-mail para o vendedor, com os dados do contato, para resposta rápida.",
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1040,
+        240
+      ],
+      "typeVersion": 1,
+      "id": "c8c7d45b-9700-4abd-b7f6-235f8dbfa323",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulário de contato": {
+      "main": [
+        [
+          {
+            "node": "Mensagem muito curta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classificar lead com IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar lead com IA": {
+      "main": [
+        [
+          {
+            "node": "Registrar lead classificado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem muito curta?": {
+      "main": [
+        [
+          {
+            "node": "Registrar lead aguardando informações",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classificar lead com IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar lead classificado": {
+      "main": [
+        [
+          {
+            "node": "Lead quente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead quente?": {
+      "main": [
+        [
+          {
+            "node": "Avisar vendedor por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar lead aguardando informações": {
+      "main": [
+        [
+          {
+            "node": "Pedir mais informações ao lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bebcd257-adec-4e51-931c-f97694dc3434",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "17699af074862490a3c2aebb82f67d4304976183170f7fa557766b684e2a4c34"
+  },
+  "nodeGroups": [],
+  "id": "wix2BrzTbPvBfd5p",
+  "tags": []
+}
