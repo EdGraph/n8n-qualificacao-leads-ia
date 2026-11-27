@@ -2,7 +2,7 @@
 
 Automação que classifica leads com IA, registra tudo no Google Sheets e avisa o vendedor quando chega um contato quente.
 
-<img width="972" height="684" alt="Screenshot 2026-11-27 at 10 27 03" src="https://github.com/user-attachments/assets/89489ee5-49ed-4afe-9325-5ab2fabf1774" />
+<img width="921" height="577" alt="Screenshot 2026-11-27 at 13 40 18" src="https://github.com/user-attachments/assets/91c2f720-902e-48fb-8d53-60501910876b" />
 
 
 ## O problema
